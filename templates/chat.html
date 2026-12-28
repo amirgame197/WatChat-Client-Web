@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>{{ room_alias }} Chat</title>
+    
+    <link rel="stylesheet" href="/static/fonts/FluentEmoji/FluentEmojiFlat.css">
+    <link rel="stylesheet" href="/static/css/chat.style.css">
+    
+    <script src="/static/libs/socket.io.min.js"></script>
+    <script src="/static/libs/convert-markdown.js"></script>
+    <script src="/static/libs/toast-notification.js"></script>
+    <script src="/static/libs/media-viewer.js"></script>
+    <script src="/static/libs/spritesheet-renderer.js"></script>
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" />
+    
+    <meta name="theme-color" content="#0e0e0e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/static/manifest/manifest.json">
+    <link rel="apple-touch-icon" href="/static/manifest/icon_192.png">
+  
+    <meta property="og:title" content="WatChat • {{ room_alias }}" />
+    <meta name="twitter:title" content="WatChat • {{ room_alias }}" />
+    <meta property="og:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
+    <meta name="twitter:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
+    <meta property="og:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room and Start Chatting Instantly." />
+    <meta name="twitter:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room and Start Chatting Instantly." />
+    <meta property="og:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    
+</head>
+<body class="dark-mode">
+    <div class="chat-bg" style="background-image: url(/static/images/space.png)" id="chat-bg"></div>
+    <div class="chat-frame">
+
+            <!-- Drag & Drop File Overlay -->
+            <div class="drag-drop-overlay" id="dragDropOverlay">
+                <div class="drag-drop-box">
+                    <div class="drag-drop-icon">📎</div>
+                    <div class="drag-drop-text">Drop file to attach</div>
+                    <div class="drag-drop-hint">Images, videos, audio & documents</div>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="liquidAss-effect"></div>
+                <div class="liquidAss-shine"></div>
+                <div class="avatar-media room-avatar-container is-loading"><img class="room-avatar" src="/static/images/empty.png" alt="Room Avatar"></div>
+                <div class="room-info">
+                    <h2 class="room-name" id="roomName">{{ room_alias }}</h2>
+                    <p class="room-status connecting-status" id="roomStatus">Waiting for Network</p>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="voiceChatBtn" title="Open Voice Chat" style="margin-right: -5px; display: none;">
+                        🎤
+                    </button>
+                    <button class="icon-btn" id="moreBtn" title="More Actions" style="margin-right: -5px;">
+                        ➕
+                    </button>
+                    <button class="icon-btn" id="pinnedBtn" title="Pinned Messages" style="margin-right: -5px;">
+                        📌
+                        <span class="badge" id="pinnedBadge"></span>
+                    </button>
+                    <button class="icon-btn" id="onlineBtn" title="Online Users" style="margin-right: -5px;">
+                        👥
+                        <span class="badge" id="onlineBadge">?</span>
+                    </button>
+                </div>
+                <div class="top-date" id="topDate">
+                    <div class="liquidAss-effect" style="
+                        transition: all 0.3s ease;
+                    "></div>
+                    <span id="topDateSpan"></span>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="chat-loading-skeleton" id="chatLoadingSkeleton" aria-hidden="true">
+                    <div class="chat-loading-side left-side chat-loading-shine"></div>
+                    <div class="chat-loading-side right-side chat-loading-shine"></div>
+                </div>
+                <div class="messages-list" id="messagesList"></div>
+            </div>
+
+            <!-- Empty Room Welcome -->
+            <div class="welcome-box" id="welcomeBox" style="display: none;">
+                <div class="liquidAss-effect" style="
+                    border-radius: 20px;
+                "></div>
+                <div class="liquidAss-shine" style="
+                    border-radius: 20px;
+                "></div>
+                <img class="welcome-box-icon" src="/static/manifest/icon_192.png" alt="WatChat">
+                <div class="welcome-box-text">This room is empty.<br>You can send the first message!</div>
+            </div>
+
+            <!-- Scroll to Bottom Button -->
+            <button class="scroll-to-bottom-btn" id="scrollToBottomBtn">
+                <div class="liquidAss-effect"></div>
+                <div class="liquidAss-shine"></div>
+                <span class="unread-badge" id="unreadBadge" style="display: none;"></span>
+                <img src="/static/images/arrow.png" alt="Scroll Down"/>
+            </button>
+
+            <!-- Scroll to Mentions Button -->
+            <button class="scroll-to-mentions-btn" id="scrollToMentionsBtn">
+                <div class="liquidAss-effect"></div>
+                <div class="liquidAss-shine"></div>
+                <span class="unread-badge" id="unreadMentionsBadge" style="display: none;"></span>
+                <img src="/static/images/hashtag.png" alt="Scroll to Mentions"/>
+            </button>
+
+            <!-- Recent Media Sticky -->
+            <div class="recent-media" id="recentMedia" style="display: none;">
+                <div class="liquidAss-effect" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="liquidAss-shine" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="recent-media-header">
+                    <span>Recent Media</span>
+                    <button class="close-btn" id="closeRecentMedia">×</button>
+                </div>
+                <div class="recent-media-grid" id="recentMediaGrid"></div>
+            </div>
+
+            <!-- Voice Recorder Sticky -->
+            <div class="voice-recorder" id="voiceRecorder" style="display: none;">
+                <div class="liquidAss-effect" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="liquidAss-shine" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="voice-recorder-header">
+                    <span>Voice Recorder</span>
+                    <button class="close-btn" id="closeVoiceRecorder">×</button>
+                </div>
+                <div class="voice-recorder-body">
+                    <div class="voice-recorder-wave-wrap">
+                        <span id="voiceRecorderHint"><br><br>Start recording your voice by pressing the 🎙️ Emoji below<br><br></span>
+                        <canvas id="voiceRecorderWaveform" style="width: 100%; height: 100px; border-radius: inherit; display: none;"></canvas>
+                    </div>
+
+                    <button class="icon-btn voice-recorder-btn" style="margin-left: -150px;" id="voiceRecorderDeleteBtn" title="Delete Voice">🗑️</button>
+                    <button class="icon-btn voice-recorder-btn" style="opacity: 1; pointer-events: auto;" id="voiceRecorderRecordBtn" title="Record Voice">🎙️</button>
+                    <button class="icon-btn voice-recorder-btn" style="margin-left: 150px;" id="voiceRecorderPlaybackBtn" title="Voice Playback">▶️</button>
+
+                    <video id="voiceRecorderPlayer" style="display: none" playsinline></video>
+                </div>
+            </div>
+
+            <!-- Mention List Sticky -->
+            <div class="mention-list recent-user-list" id="mentionList" style="display: none;">
+                <div class="liquidAss-effect" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="liquidAss-shine" style="
+                    border-radius: 16px;
+                "></div>
+                <div class="mention-list-header">
+                    <span>Recent Users</span>
+                    <button class="close-btn" id="closeMentionList">×</button>
+                </div>
+                <div class="mention-list-body recent-user-list-body" id="mentionListBody"></div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="message-input-container">
+                <div class="reply-preview" id="replyPreview">
+                    <div class="reply-content"></div>
+                    <button class="close-btn" id="cancelReply">×</button>
+                </div>
+                <div class="input-wrapper">
+                    <div class="liquidAss-effect" id="liquidAssEffectInput" style="
+                        bottom: 16px;
+                        margin-top: 32px;
+                        transition: all 0.3s ease;
+                    "></div>
+                    <div class="liquidAss-shine" id="liquidAssShineInput" style="
+                        bottom: 16px;
+                        margin-top: 32px;
+                        transition: all 0.3s ease;
+                    "></div>
+                    <div class="avatar-media own-avatar-container is-loading"><img class="own-avatar" src="/static/images/empty.png" alt="Your Profile"></div>
+                    <button class="icon-btn" id="recentMediaBtn" style="margin-right: -10px;" title="Recent Media">®️️</button>
+                    <input type="file" id="fileInput" style="display: none;">
+                    <img src="" style="pointer-events: none; max-block-size: 30px; border-radius: 8px; display: none;" alt="Photo" loading="lazy">
+                    <button class="close-btn" id="pendingFileCloseBtn" style="display: none; place-self: end; margin-bottom: 10px;">×</button>
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Message" 
+                        maxlength="8192"
+                        autocomplete="off"
+                        rows="1"
+                    ></textarea>
+                    <button class="icon-btn" id="attachBtn" style="margin-left: -10px;" title="Attach Media">📎</button>
+                    <button class="send-btn" id="sendBtn">
+                        <img id="sendBtnVoice" src="/static/images/voice.png" class="send-btn-icon" style="opacity: 1;" alt="Record Voice"/>
+                        <img id="sendBtnReady" src="/static/images/send.png" class="send-btn-icon" style="opacity: 0;" alt="Send Message"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    <!-- Modals -->
+    
+    <!-- Voice Chat Modal -->
+    <div class="modal" id="voiceChatModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Voice Chat</h3>
+                <button id="voiceChatModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="voiceChatBody">
+                <p class="empty-state">Loading...</p>
+            </div>
+            <div class="voice-chat-controls">
+                <button class="icon-btn" id="speakersMuteIndicator" title="Toggle Deafen" style="display: none; font-size: 24px; top: 5px;">
+                    🔊
+                </button>
+                <button class="icon-btn" id="micMuteIndicator" title="Toggle microphone" style="display: none;">
+                    🎤<span id="micMuteDisplay" class="side-indicator"><span class="emoji">❌</span></span>
+                </button>
+                <button class="single-shine icon-btn voice-chat-state" id="voiceStateIndicator">
+                    Join
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Search Messages Modal -->
+    <div class="modal" id="searchModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Search Messages <span id="searchResultCount" class="search-result-count" hidden></span></h3>
+                <button id="searchModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="searchList">
+                <p class="empty-state">Search results will be shown here</p>
+            </div>
+            <div class="input-wrapper search-input-wrapper">
+                <div class="liquidAss-effect" style="
+                    top: calc(100% - 40px);
+                    border-radius: 10px;
+                    backdrop-filter: blur(10px);
+                "></div>
+                <div class="liquidAss-shine" style="
+                    top: calc(100% - 40px);
+                    border-radius: 10px;
+                "></div>
+                <button type="button" id="searchFingerprintChip" class="search-fingerprint-chip" hidden></button>
+                <button class="icon-btn" id="searchInputFingerprint" style="opacity: 1;">
+                    🫆
+                </button>
+                <input 
+                    id="searchInput" 
+                    placeholder="Type in your query or Pick a date..." 
+                    maxlength="8192" 
+                    autocomplete="off" 
+                    rows="1"
+                ></input>
+                <input type="date" id="datePicker" style="pointer-events: none;width: 0;height: 0;opacity: 0;">
+                <button class="icon-btn" id="searchInputCalendar" style="opacity: 1;">
+                    🗓️
+                </button>
+                <button class="send-btn small" id="sendSearchBtn" style="opacity: 0; pointer-events: none;">
+                    <img src="/static/images/return.png" class="send-btn-icon" alt="Search">
+                </button>
+                <div class="mention-list recent-user-list search-recent-user-list" id="searchRecentUserList" style="display: none;">
+                    <div class="liquidAss-effect" style="border-radius: 16px;"></div>
+                    <div class="liquidAss-shine" style="border-radius: 16px;"></div>
+                    <div class="mention-list-header recent-user-list-header">
+                        <span>Search messages from</span>
+                    </div>
+                    <div class="mention-list-body recent-user-list-body" id="searchRecentUserListBody"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pinned Messages Modal -->
+    <div class="modal" id="pinnedModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Pinned Messages</h3>
+                <button id="pinnedModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="pinnedList">
+                <p class="empty-state">No pinned messages</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Profile Modal -->
+    <div class="modal" id="roomProfileModal">
+        <div class="modal-content small">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <button class="icon-btn" id="themeToggle" title="Toggle Theme" style="margin-top: auto;">☀️</button>
+                <h3 style="margin-right: auto;">Room Profile</h3>
+                <button id="roomProfileModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body profile-view" id="roomProfileView">
+                <!-- Dynamic room profile content -->
+            </div>
+            <input type="file" id="roomAvatarFileInput" accept="image/*" style="display: none;" />
+        </div>
+    </div>
+
+    <!-- Online Users Modal -->
+    <div class="modal" id="onlineModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Online Users</h3>
+                <button id="onlineModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="onlineList">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seen Users Modal -->
+    <div class="modal" id="seenModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Message Views</h3>
+                <button id="seenModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="seenList">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocked Users Modal -->
+    <div class="modal" id="blockedModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Blocked Users</h3>
+                <button id="blockedModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="blockedList">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content small">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3 id="profileViewH3">User Profile</h3>
+                <button id="profileModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body profile-view" id="profileView">
+                <!-- Dynamic profile content -->
+            </div>
+            <input type="file" id="ownAvatarFileInput" accept="image/*" style="display: none;" />
+        </div>
+    </div>
+
+
+    <!-- Debug Log Modal -->
+    <div class="modal" id="debugModal">
+        <div class="modal-content large">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Debug Log</h3>
+                <button id="debugModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <div class="debug-log" id="debugLog"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- More Actions Menu -->
+    <div class="context-menu" id="moreMenu">
+        <div class="liquidAss-effect" style="
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        "></div>
+        <div class="liquidAss-shine" style="
+            border-radius: 10px;
+        "></div>
+        <div class="more-menu-item" data-action="enable-notifications" style="display: none;">🔔 Enable Notifications</div>
+        <div class="more-menu-item" data-action="disable-notifications" style="display: none;">🔕 Disable Notifications</div>
+        <div class="more-menu-item" data-action="search">🔎 Search Chats</div>
+        <div class="more-menu-item" data-action="voice-chat">🔊 Open Voice Chat</div>
+        <div class="more-menu-item" data-action="switch-room">🌐 Switch Room</div>
+        <div class="more-menu-item" data-action="video-mode" style="display: none;">🎦 Video Mode</div>
+        <div class="more-menu-item" data-action="chat-mode" style="display: none;">💬 Chat-Only Mode</div>
+        <div class="more-menu-item" data-action="share-room">🔗 Share Room Link</div>
+        <div class="more-menu-item" data-action="blocked-users">💔 Blocked Users</div>
+        <div class="more-menu-item" data-action="settings">⚙️ Settings</div>
+        <div class="more-menu-item" data-action="app-theme">🎨 Edit App Theme</div>
+    </div>
+
+    <!-- More Debug Actions Menu -->
+    <div class="context-menu" id="moreDebugMenu">
+        <div class="liquidAss-effect" style="
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        "></div>
+        <div class="liquidAss-shine" style="
+            border-radius: 10px;
+        "></div>
+        <div class="more-debug-menu-item" data-action="disable-liquid-ass" style="display: none;">💎 Disable Liquid Ass Effects</div>
+        <div class="more-debug-menu-item" data-action="enable-liquid-ass" style="display: none;">💎 Enable Liquid Ass Effects</div>
+
+        <div class="more-debug-menu-item" data-action="disable-mutation-observers" style="display: none;">🧟 Disable Effect's Mutation Observers</div>
+        <div class="more-debug-menu-item" data-action="enable-mutation-observers" style="display: none;">🧟 Enable Effect's Mutation Observers</div>
+
+        <div class="more-debug-menu-item" data-action="disable-pretty-emojis" style="display: none;">🥰 Disable Pretty Emojis</div>
+        <div class="more-debug-menu-item" data-action="enable-pretty-emojis" style="display: none;">🥰 Enable Pretty Emojis</div>
+
+        <div class="more-debug-menu-item" data-action="disable-animations" style="display: none;">✨ Disable Animations</div>
+        <div class="more-debug-menu-item" data-action="enable-animations" style="display: none;">✨ Enable Animations</div>
+
+        <div class="more-debug-menu-item" data-action="disable-grey-colors" style="display: none;">🔳 Disable Grey Helper Colors</div>
+        <div class="more-debug-menu-item" data-action="enable-grey-colors" style="display: none;">🔳 Enable Grey Helper Colors</div>
+
+        <div class="more-debug-menu-item" data-action="clear-dynamic-cache" style="display: block;">🗑️ Clear Dynamic Cache</div>
+        <div class="more-debug-menu-item" data-action="clear-static-cache" style="display: block;">‼️ Delete Downloaded Data</div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="liquidAss-effect" style="
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        "></div>
+        <div class="liquidAss-shine" style="
+            border-radius: 10px;
+        "></div>
+        <div class="context-menu-item" data-action="reply">💬 Reply</div>
+        <div class="context-menu-item" data-action="react">❤️ React</div>
+        <div class="context-menu-item" data-action="copy">📋 Copy Text</div>
+        <div class="context-menu-item" data-action="pin">📌 Pin</div>
+        <div class="context-menu-item" data-action="download"style="display: none;">💾 Download</div>
+        <div class="context-menu-item" data-action="save" style="display: none;">®️ Add to Recent</div>
+        <div class="context-menu-item" data-action="edit" style="display: none;">✏️ Edit</div>
+        <div class="context-menu-item" data-action="delete" style="display: none;">🗑️ Delete</div>
+        <div class="context-menu-item" data-action="seen" style="display: none;">👁️ Views</div>
+    </div>
+
+    <!-- Reaction Picker -->
+    <div class="reaction-picker" id="reactionPicker">
+        <div class="liquidAss-effect" style="
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        "></div>
+        <div class="liquidAss-shine" style="
+            border-radius: 10px;
+        "></div>
+        <div class="reaction-item" data-emoji="👍">👍</div>
+        <div class="reaction-item" data-emoji="👎">👎</div>
+        <div class="reaction-item" data-emoji="🙏">🙏</div>
+        <div class="reaction-item" data-emoji="❤️">❤️</div>
+        <div class="reaction-item" data-emoji="💔">💔</div>
+        <div class="reaction-item" data-emoji="😭">😭</div>
+        <div class="reaction-item" data-emoji="🥰">🥰</div>
+        <div class="reaction-item" data-emoji="😐">😐</div>
+        <div class="reaction-item" data-emoji="💀">💀</div>
+        <div class="reaction-item" data-emoji="➕">➕</div>
+    </div>
+    <div class="reaction-picker expanded" id="reactionPickerExpanded">
+        <div class="liquidAss-effect" style="
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            position: fixed;
+            bottom: -1643px;
+            top: 0;
+        "></div>
+        <div class="liquidAss-shine" style="
+            border-radius: 10px;
+            position: fixed;
+            bottom: -1643px;
+            top: 0;
+        "></div>
+        <div class="input-wrapper reaction-input-wrapper">
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <input id="reactionInput" style=" line-height: normal; margin-bottom: -5px;" 
+                   placeholder="Custom Reaction..." maxlength="30" autocomplete="off" rows="1">
+            <button class="send-btn small" id="sendReactionBtn" style="opacity: 0; pointer-events: none;">
+                <img src="/static/images/return.png" class="send-btn-icon" alt="Send Reaction">
+            </button>
+        </div> <div style="height: 5px;"></div>
+        <!-- ! ============================================
+             ! Top Reactions
+             ! ============================================ -->
+        <div class="reaction-group-title">Top Reactions</div>
+
+        <div class="reaction-item" data-emoji="😂">😂</div>
+        <div class="reaction-item" data-emoji="🤣">🤣</div>
+        <div class="reaction-item" data-emoji="😅">😅</div>
+        <div class="reaction-item" data-emoji="😆">😆</div>
+        <div class="reaction-item" data-emoji="😁">😁</div>
+        <div class="reaction-item" data-emoji="😄">😄</div>
+        <div class="reaction-item" data-emoji="😃">😃</div>
+        <div class="reaction-item" data-emoji="😀">😀</div>
+        <div class="reaction-item" data-emoji="😍">😍</div>
+        <div class="reaction-item" data-emoji="🥰">🥰</div>
+
+
+        <!-- ! ============================================
+             ! Faces
+             ! ============================================ -->
+        <div class="reaction-group-title">Faces</div>
+
+        <div class="reaction-item" data-emoji="😇">😇</div>
+        <div class="reaction-item" data-emoji="😊">😊</div>
+        <div class="reaction-item" data-emoji="😉">😉</div>
+        <div class="reaction-item" data-emoji="🫠">🫠</div>
+        <div class="reaction-item" data-emoji="🙃">🙃</div>
+        <div class="reaction-item" data-emoji="🙂">🙂</div>
+        <div class="reaction-item" data-emoji="😋">😋</div>
+        <div class="reaction-item" data-emoji="🥲">🥲</div>
+        <div class="reaction-item" data-emoji="😙">😙</div>
+        <div class="reaction-item" data-emoji="😚">😚</div>
+        <div class="reaction-item" data-emoji="☺️">☺️</div>
+        <div class="reaction-item" data-emoji="😗">😗</div>
+        <div class="reaction-item" data-emoji="😘">😘</div>
+        <div class="reaction-item" data-emoji="🤩">🤩</div>
+        <div class="reaction-item" data-emoji="🫢">🫢</div>
+        <div class="reaction-item" data-emoji="🤭">🤭</div>
+        <div class="reaction-item" data-emoji="🤗">🤗</div>
+        <div class="reaction-item" data-emoji="🤑">🤑</div>
+        <div class="reaction-item" data-emoji="😝">😝</div>
+        <div class="reaction-item" data-emoji="🤪">🤪</div>
+        <div class="reaction-item" data-emoji="😜">😜</div>
+        <div class="reaction-item" data-emoji="😛">😛</div>
+        <div class="reaction-item" data-emoji="😑">😑</div>
+        <div class="reaction-item" data-emoji="😐">😐</div>
+        <div class="reaction-item" data-emoji="🤨">🤨</div>
+        <div class="reaction-item" data-emoji="🤐">🤐</div>
+        <div class="reaction-item" data-emoji="🫡">🫡</div>
+        <div class="reaction-item" data-emoji="🤔">🤔</div>
+        <div class="reaction-item" data-emoji="🤫">🤫</div>
+        <div class="reaction-item" data-emoji="🫣">🫣</div>
+        <div class="reaction-item" data-emoji="😬">😬</div>
+        <div class="reaction-item" data-emoji="🙄">🙄</div>
+        <div class="reaction-item" data-emoji="😒">😒</div>
+        <div class="reaction-item" data-emoji="😏">😏</div>
+        <div class="reaction-item" data-emoji="🫥">🫥</div>
+        <div class="reaction-item" data-emoji="😶">😶</div>
+        <div class="reaction-item" data-emoji="🤤">🤤</div>
+        <div class="reaction-item" data-emoji="😪">😪</div>
+        <div class="reaction-item" data-emoji="😔">😔</div>
+        <div class="reaction-item" data-emoji="😌">😌</div>
+        <div class="reaction-item" data-emoji="🫨">🫨</div>
+        <div class="reaction-item" data-emoji="🤥">🤥</div>
+        <div class="reaction-item" data-emoji="🥵">🥵</div>
+        <div class="reaction-item" data-emoji="🤧">🤧</div>
+        <div class="reaction-item" data-emoji="🤮">🤮</div>
+        <div class="reaction-item" data-emoji="🤢">🤢</div>
+        <div class="reaction-item" data-emoji="🤕">🤕</div>
+        <div class="reaction-item" data-emoji="🤒">🤒</div>
+        <div class="reaction-item" data-emoji="😷">😷</div>
+        <div class="reaction-item" data-emoji="😴">😴</div>
+        <div class="reaction-item" data-emoji="🥸">🥸</div>
+        <div class="reaction-item" data-emoji="🥳">🥳</div>
+        <div class="reaction-item" data-emoji="🤠">🤠</div>
+        <div class="reaction-item" data-emoji="🤯">🤯</div>
+        <div class="reaction-item" data-emoji="😵">😵</div>
+        <div class="reaction-item" data-emoji="🥴">🥴</div>
+        <div class="reaction-item" data-emoji="🥶">🥶</div>
+        <div class="reaction-item" data-emoji="☹️">☹️</div>
+        <div class="reaction-item" data-emoji="🙁">🙁</div>
+        <div class="reaction-item" data-emoji="😟">😟</div>
+        <div class="reaction-item" data-emoji="🫤">🫤</div>
+        <div class="reaction-item" data-emoji="😕">😕</div>
+        <div class="reaction-item" data-emoji="🧐">🧐</div>
+        <div class="reaction-item" data-emoji="🤓">🤓</div>
+        <div class="reaction-item" data-emoji="😎">😎</div>
+        <div class="reaction-item" data-emoji="😧">😧</div>
+        <div class="reaction-item" data-emoji="😦">😦</div>
+        <div class="reaction-item" data-emoji="🥹">🥹</div>
+        <div class="reaction-item" data-emoji="🥺">🥺</div>
+        <div class="reaction-item" data-emoji="😳">😳</div>
+        <div class="reaction-item" data-emoji="😲">😲</div>
+        <div class="reaction-item" data-emoji="😯">😯</div>
+        <div class="reaction-item" data-emoji="😮">😮</div>
+        <div class="reaction-item" data-emoji="😣">😣</div>
+        <div class="reaction-item" data-emoji="😖">😖</div>
+        <div class="reaction-item" data-emoji="😱">😱</div>
+        <div class="reaction-item" data-emoji="😭">😭</div>
+        <div class="reaction-item" data-emoji="😢">😢</div>
+        <div class="reaction-item" data-emoji="😥">😥</div>
+        <div class="reaction-item" data-emoji="😰">😰</div>
+        <div class="reaction-item" data-emoji="😨">😨</div>
+        <div class="reaction-item" data-emoji="😠">😠</div>
+        <div class="reaction-item" data-emoji="😡">😡</div>
+        <div class="reaction-item" data-emoji="😤">😤</div>
+        <div class="reaction-item" data-emoji="🥱">🥱</div>
+        <div class="reaction-item" data-emoji="😫">😫</div>
+        <div class="reaction-item" data-emoji="😩">😩</div>
+        <div class="reaction-item" data-emoji="😓">😓</div>
+        <div class="reaction-item" data-emoji="😞">😞</div>
+        <div class="reaction-item" data-emoji="😵‍💫">😵‍💫</div>
+        <div class="reaction-item" data-emoji="😮‍💨">😮‍💨</div>
+
+        <!-- ! ============================================
+             ! Hearts / Love
+             ! ============================================ -->
+        <div class="reaction-group-title">Hearts / Love</div>
+
+        <div class="reaction-item" data-emoji="❤️">❤️</div>
+        <div class="reaction-item" data-emoji="🩷">🩷</div>
+        <div class="reaction-item" data-emoji="🧡">🧡</div>
+        <div class="reaction-item" data-emoji="💛">💛</div>
+        <div class="reaction-item" data-emoji="💚">💚</div>
+        <div class="reaction-item" data-emoji="💙">💙</div>
+        <div class="reaction-item" data-emoji="🩵">🩵</div>
+        <div class="reaction-item" data-emoji="💜">💜</div>
+        <div class="reaction-item" data-emoji="🤎">🤎</div>
+        <div class="reaction-item" data-emoji="🖤">🖤</div>
+        <div class="reaction-item" data-emoji="🩶">🩶</div>
+        <div class="reaction-item" data-emoji="🤍">🤍</div>
+        <div class="reaction-item" data-emoji="❤️‍🔥">❤️‍🔥</div>
+        <div class="reaction-item" data-emoji="❤️‍🩹">❤️‍🩹</div>
+        <div class="reaction-item" data-emoji="💓">💓</div>
+        <div class="reaction-item" data-emoji="💗">💗</div>
+        <div class="reaction-item" data-emoji="💖">💖</div>
+        <div class="reaction-item" data-emoji="💝">💝</div>
+        <div class="reaction-item" data-emoji="💘">💘</div>
+        <div class="reaction-item" data-emoji="💕">💕</div>
+        <div class="reaction-item" data-emoji="💞">💞</div>
+        <div class="reaction-item" data-emoji="💔">💔</div>
+        <div class="reaction-item" data-emoji="❣️">❣️</div>
+        <div class="reaction-item" data-emoji="💋">💋</div>
+
+        <!-- ! ============================================
+             ! Hands
+             ! ============================================ -->
+        <div class="reaction-group-title">Hands</div>
+
+        <div class="reaction-item" data-emoji="🫳">🫳</div>
+        <div class="reaction-item" data-emoji="🫲">🫲</div>
+        <div class="reaction-item" data-emoji="🫱">🫱</div>
+        <div class="reaction-item" data-emoji="🖖">🖖</div>
+        <div class="reaction-item" data-emoji="✋️">✋️</div>
+        <div class="reaction-item" data-emoji="🖐">🖐</div>
+        <div class="reaction-item" data-emoji="🤚">🤚</div>
+        <div class="reaction-item" data-emoji="👋">👋</div>
+        <div class="reaction-item" data-emoji="🤞">🤞</div>
+        <div class="reaction-item" data-emoji="✌️">✌️</div>
+        <div class="reaction-item" data-emoji="🤏">🤏</div>
+        <div class="reaction-item" data-emoji="🤌">🤌</div>
+        <div class="reaction-item" data-emoji="👌">👌</div>
+        <div class="reaction-item" data-emoji="🫸">🫸</div>
+        <div class="reaction-item" data-emoji="🫷">🫷</div>
+        <div class="reaction-item" data-emoji="🫴">🫴</div>
+        <div class="reaction-item" data-emoji="🖕">🖕</div>
+        <div class="reaction-item" data-emoji="👆">👆</div>
+        <div class="reaction-item" data-emoji="👉">👉</div>
+        <div class="reaction-item" data-emoji="👈">👈</div>
+        <div class="reaction-item" data-emoji="🤙">🤙</div>
+        <div class="reaction-item" data-emoji="🤘">🤘</div>
+        <div class="reaction-item" data-emoji="🤟">🤟</div>
+        <div class="reaction-item" data-emoji="🫰">🫰</div>
+        <div class="reaction-item" data-emoji="🤛">🤛</div>
+        <div class="reaction-item" data-emoji="👊">👊</div>
+        <div class="reaction-item" data-emoji="✊️">✊️</div>
+        <div class="reaction-item" data-emoji="👎">👎</div>
+        <div class="reaction-item" data-emoji="👍">👍</div>
+        <div class="reaction-item" data-emoji="🫵">🫵</div>
+        <div class="reaction-item" data-emoji="☝️">☝️</div>
+        <div class="reaction-item" data-emoji="👇">👇</div>
+        <div class="reaction-item" data-emoji="🙏">🙏</div>
+        <div class="reaction-item" data-emoji="🤝">🤝</div>
+        <div class="reaction-item" data-emoji="🤲">🤲</div>
+        <div class="reaction-item" data-emoji="👐">👐</div>
+        <div class="reaction-item" data-emoji="🫶">🫶</div>
+        <div class="reaction-item" data-emoji="🙌">🙌</div>
+        <div class="reaction-item" data-emoji="👏">👏</div>
+        <div class="reaction-item" data-emoji="🤜">🤜</div>
+        <div class="reaction-item" data-emoji="💅">💅</div>
+
+        <!-- ! ============================================
+             ! Other faces
+             ! ============================================ -->
+        <div class="reaction-group-title">Other Faces</div>
+
+        <div class="reaction-item" data-emoji="🫩">🫩</div>
+        <div class="reaction-item" data-emoji="🤡">🤡</div>
+        <div class="reaction-item" data-emoji="👿">👿</div>
+        <div class="reaction-item" data-emoji="😈">😈</div>
+        <div class="reaction-item" data-emoji="🤬">🤬</div>
+        <div class="reaction-item" data-emoji="😹">😹</div>
+        <div class="reaction-item" data-emoji="😸">😸</div>
+        <div class="reaction-item" data-emoji="😺">😺</div>
+        <div class="reaction-item" data-emoji="😾">😾</div>
+        <div class="reaction-item" data-emoji="😿">😿</div>
+        <div class="reaction-item" data-emoji="🙀">🙀</div>
+        <div class="reaction-item" data-emoji="😽">😽</div>
+        <div class="reaction-item" data-emoji="😼">😼</div>
+        <div class="reaction-item" data-emoji="😻">😻</div>
+
+        <!-- ! ============================================
+             ! Fantasy / Creatures
+             ! ============================================ -->
+        <div class="reaction-group-title">Fantasy / Creatures</div>
+
+        <div class="reaction-item" data-emoji="👽">👽</div>
+        <div class="reaction-item" data-emoji="👻">👻</div>
+        <div class="reaction-item" data-emoji="👺">👺</div>
+        <div class="reaction-item" data-emoji="👹">👹</div>
+        <div class="reaction-item" data-emoji="🙉">🙉</div>
+        <div class="reaction-item" data-emoji="🙈">🙈</div>
+        <div class="reaction-item" data-emoji="🙊">🙊</div>
+        <div class="reaction-item" data-emoji="🧌">🧌</div>
+
+        <!-- ! ============================================
+             ! Misc
+             ! ============================================ -->
+        <div class="reaction-group-title">Misc</div>
+
+        <div class="reaction-item" data-emoji="👀">👀</div>
+        <div class="reaction-item" data-emoji="💯">💯</div>
+        <div class="reaction-item" data-emoji="🔥">🔥</div>
+        <div class="reaction-item" data-emoji="🎉">🎉</div>
+        <div class="reaction-item" data-emoji="✨">✨</div>
+        <div class="reaction-item" data-emoji="💥">💥</div>
+        <div class="reaction-item" data-emoji="💦">💦</div>
+        <div class="reaction-item" data-emoji="💨">💨</div>
+        <div class="reaction-item" data-emoji="❓">❓</div>
+        <div class="reaction-item" data-emoji="💩">💩</div>
+        <div class="reaction-item" data-emoji="💀">💀</div>
+        <div class="reaction-item" data-emoji="🗿">🗿</div>
+        
+    </div>
+    <svg style="display: none">
+        <filter
+            id="ass-distortion"
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            filterUnits="objectBoundingBox"
+        >
+            <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.001 0.001"
+                numOctaves="1"
+                seed="5"
+                result="turbulence"
+            />
+            <!-- Seeds: 14, 17,  -->
+
+            <feComponentTransfer in="turbulence" result="mapped">
+                <feFuncR type="gamma" amplitude="1" exponent="10" offset="0.5" />
+                <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
+                <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
+            </feComponentTransfer>
+
+            <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap" />
+
+            <feSpecularLighting
+                in="softMap"
+                surfaceScale="5"
+                specularConstant="1"
+                specularExponent="100"
+                lighting-color="white"
+                result="specLight"
+            >
+            <fePointLight x="-200" y="-200" z="300" />
+            </feSpecularLighting>
+
+            <feComposite
+                in="specLight"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="litImage"
+            />
+
+            <feDisplacementMap
+                in="SourceGraphic"
+                in2="softMap"
+                scale="150"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+        </filter>
+    </svg>
+    <script>
+        const ROOM_ALIAS = "{{ room_alias }}";
+        const VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";
+        const VOICE_AUDIO_BITRATE = Number("{{ voice_audio_bitrate }}");
+    </script>
+    <script src="/static/js/theme.app.js"></script>
+    <script src="/static/js/chat.app.js"></script>
+    <script src="/static/js/sw-register.js"></script>
+</body>
+</html>

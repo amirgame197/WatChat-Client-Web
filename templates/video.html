@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Video Player - {{ room_alias }}</title>
+    
+    <link rel="stylesheet" href="/static/fonts/FluentEmoji/FluentEmojiFlat.css">
+    <link rel="stylesheet" href="/static/css/video.style.css">
+
+    <script src="/static/libs/socket.io.min.js"></script>
+    <script src="/static/libs/ffmpeg/ffmpeg.js"></script>
+    <script src="/static/libs/toast-notification.js"></script>
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" />
+    
+    <meta name="theme-color" content="#0e0e0e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/static/manifest/manifest.json">
+    <link rel="apple-touch-icon" href="/static/manifest/icon_192.png">
+    
+</head>
+<body>
+    <input type="file" accept="video/*" id="videoFileInput" style="display: none;">
+    <input type="file" id="subtitleFileInput" accept=".srt" style="display: none;">
+
+    <div class="video-container controls-visible" id="videoContainer">
+        <video id="videoPlayer" playsinline></video>
+        <div class="livestream-stage" id="livestreamStage" aria-live="polite">
+            <div class="livestream-primary" id="livestreamPrimary"></div>
+            <div class="livestream-filmstrip" id="livestreamFilmstrip"></div>
+            <div class="livestream-grid" id="livestreamGrid"></div>
+        </div>
+
+        <!-- central playback controls -->
+        <div class="player-overlay control-bar control-bar--center" id="controls">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+            <button id="backwardBtn" class="control-btn control-btn--seek" aria-label="Go back 15 seconds">-15s</button>
+            <button id="playPauseBtn" class="control-btn control-btn--icon control-btn--primary" aria-label="Play or pause">
+                <img src="/static/images/play.png" alt="">
+            </button>
+            <button id="forwardBtn" class="control-btn control-btn--seek" aria-label="Go forward 15 seconds">+15s</button>
+        </div>
+
+        <!-- right/top controls -->
+        <div class="player-overlay control-bar control-bar--top control-bar--right" id="upControls">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+            <div class="control-menu-wrapper subtitle-controls">
+                <button id="subtitleBtn" class="control-btn control-btn--icon" aria-label="Subtitle options" aria-expanded="false">
+                    <img src="/static/images/subtitle.png" alt="">
+                </button>
+                <div class="dropdown" id="subtitleDropdown">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <button data-action="local">Choose Locally</button>
+                    <button data-action="loaded">From Loaded Video</button>
+                    <button data-action="hide" id="hideSubtitlesButton">Hide Subtitles</button>
+                    <button data-action="show" id="showSubtitlesButton" style="display: none;">Show Subtitles</button>
+                </div>
+            </div>
+
+            <button id="syncBtn" class="control-btn control-btn--icon" aria-label="Sync playback">
+                <img src="/static/images/sync.png" alt="">
+            </button>
+
+            <div class="control-menu-wrapper video-controls">
+                <button id="videoFileBtn" class="control-btn control-btn--icon" aria-label="Video source options" aria-expanded="false">
+                    <img src="/static/images/videofile.png" alt="">
+                </button>
+                <div class="dropdown" id="videoDropdown">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <button data-action="local">Choose Locally</button>
+                    <button data-action="url">Enter Video URL</button>
+                    <button data-action="screen">Share Screen</button>
+                    <button data-action="camera">Share Camera</button>
+                    <button data-action="stop-livestream" id="stopOwnLivestreamBtn" style="display: none;">Stop Livestream</button>
+                </div>
+            </div>
+
+            <button id="muteUnmuteBtn" class="control-btn control-btn--icon" aria-label="Mute">
+                <img src="/static/images/unmute.png" alt="">
+            </button>
+            <button id="fullscreenBtn" class="control-btn control-btn--icon" aria-label="Toggle fullscreen">
+                <img src="/static/images/fullscreen.png" alt="">
+            </button>
+        </div>
+
+        <!-- left/top controls -->
+        <div class="player-overlay control-bar control-bar--top control-bar--left" id="upControlsLeft">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+            <button id="homeBtn" class="control-btn control-btn--icon" aria-label="Return home">
+                <img src="/static/images/home.png" alt="">
+            </button>
+            <button id="resetBtn" class="control-btn control-btn--icon" aria-label="Reset video">
+                <img src="/static/images/reset.png" alt="">
+            </button>
+
+            <div class="control-menu-wrapper livestream-stop-controls" id="livestreamStopControls" style="display: none;">
+                <button id="livestreamStopBtn" class="control-btn livestream-menu-btn" aria-label="Stop an active livestream" aria-expanded="false">Stop</button>
+                <div class="dropdown" id="livestreamStopDropdown">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <div class="livestream-stop-list" id="livestreamStopList"></div>
+                </div>
+            </div>
+
+            <button id="livestreamLayoutBtn" class="control-btn livestream-menu-btn" aria-label="Switch to grid layout" title="Switch to grid layout" style="display: none;">Grid</button>
+
+            <div class="control-menu-wrapper speed-controls">
+                <button id="speedBtn" class="control-btn control-btn--icon" aria-label="Playback speed" aria-expanded="false">
+                    <img src="/static/images/speed.png" alt="">
+                </button>
+                <div class="dropdown" id="speedDropdown">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <button data-speed="0.25">0.25x</button>
+                    <button data-speed="0.5">0.5x</button>
+                    <button data-speed="1.0">1.0x</button>
+                    <button data-speed="2.0">2.0x</button>
+                    <button data-speed="4.0">4.0x</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="player-overlay video-title" id="videoTitle" aria-label="Video title">
+            <div class="video-title-track" id="videoTitleTrack" aria-hidden="true">
+                <span id="videoTitleText"></span>
+                <span id="videoTitleTextDuplicate"></span>
+            </div>
+        </div>
+
+        <div id="floatingReactionLayer" class="floating-reaction-layer" aria-live="polite"></div>
+
+        <div id="subtitleDisplay" class="subtitleDisplay"></div>
+
+        <div class="player-overlay bottom-controls" id="bottomControls">
+            <div class="liquidAss-effect"></div>
+            <!-- <div class="liquidAss-shine"></div> -->
+            <div class="time-display" id="timeDisplay">
+                <span id="currentTime">0:00</span>
+                <div class="gst-display" id="gstDisplay">Awaiting Server Time...</div>
+                <span id="durationTime">0:00</span>
+            </div>
+            <div class="slider-container" id="sliderContainer">
+                <div class="sliderTrack" id="sliderTrack"></div>
+                <input type="range" id="timeSlider" class="slider" min="0" max="0" value="0" step="0.1" aria-label="Video progress">
+            </div>
+        </div>
+
+        <div class="volume-gesture-indicator" id="volumeGestureIndicator" aria-hidden="true">
+            <img id="volumeGestureIcon" src="/static/images/unmute.png" alt="">
+            <div class="volume-gesture-track">
+                <span id="volumeGestureFill"></span>
+            </div>
+            <span id="volumeGestureValue">100</span>
+        </div>
+    </div>
+    <svg style="display: none">
+        <filter
+            id="ass-distortion"
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            filterUnits="objectBoundingBox"
+        >
+            <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.001 0.001"
+                numOctaves="1"
+                seed="5"
+                result="turbulence"
+            />
+            <!-- Seeds: 14, 17,  -->
+
+            <feComponentTransfer in="turbulence" result="mapped">
+                <feFuncR type="gamma" amplitude="1" exponent="10" offset="0.5" />
+                <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
+                <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
+            </feComponentTransfer>
+
+            <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap" />
+
+            <feSpecularLighting
+                in="softMap"
+                surfaceScale="5"
+                specularConstant="1"
+                specularExponent="100"
+                lighting-color="white"
+                result="specLight"
+            >
+            <fePointLight x="-200" y="-200" z="300" />
+            </feSpecularLighting>
+
+            <feComposite
+                in="specLight"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="litImage"
+            />
+
+            <feDisplacementMap
+                in="SourceGraphic"
+                in2="softMap"
+                scale="150"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+        </filter>
+    </svg>
+    <script>
+        const ROOM_ALIAS = "{{ room_alias }}";
+        const LIVESTREAM_QUALITY = {
+            width: Number("{{ livestream_quality.width }}"),
+            height: Number("{{ livestream_quality.height }}"),
+            frameRate: Number("{{ livestream_quality.frameRate }}"),
+            videoBitrate: Number("{{ livestream_quality.videoBitrate }}"),
+            audioBitrate: Number("{{ livestream_quality.audioBitrate }}")
+        };
+    </script>
+    <script src="/static/js/video.app.js"></script>
+    <script src="/static/js/sw-register.js"></script>
+</body>
+</html>

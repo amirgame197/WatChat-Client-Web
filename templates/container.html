@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>WatChat - {{ room_alias }}</title>
+    <link rel="stylesheet" href="/static/css/container.style.css">
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" />
+    
+    <meta name="theme-color" content="#0e0e0e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/static/manifest/manifest.json">
+    <link rel="apple-touch-icon" href="/static/manifest/icon_192.png">
+  
+    <meta property="og:title" content="WatChat • {{ room_alias }}" />
+    <meta name="twitter:title" content="WatChat • {{ room_alias }}" />
+    <meta property="og:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
+    <meta name="twitter:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
+    <meta property="og:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room." />
+    <meta name="twitter:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room." />
+    <meta property="og:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    
+</head>
+<body>
+    <div id="container" class="portrait">
+        <!-- Pane 1 (top or left) -->
+        <div id="pane1" class="pane" style="top:0; left:0; width:100%; height:40%;">
+            <div class="container"><iframe src="{{ room_alias }}/video" id="video"></iframe></div>
+        </div>
+        <!-- Pane 2 (bottom or right) -->
+        <div id="pane2" class="pane" style="bottom:0; right:0; width:100%; height:60%;">
+            <div class="container"><iframe src="{{ room_alias }}/chat" id="chat"></iframe></div>
+        </div>
+
+        <!-- Splitter between panes -->
+        <div id="splitter"></div>
+
+        <!-- Controls (between panes, same place as original) -->
+        <div id="pane-controls" class="pane-controls">
+            <div id="toggleOrientation" class="icon-btn">
+                <img id="oriIcon" src="/static/images/landscape.png" />
+            </div>
+        </div>
+
+        <div id="pane-controls-right" class="pane-controls pane-controls-right">
+            <div id="fullscreenBtn" class="icon-btn">
+                <img src="/static/images/fullscreen.png" />
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/container.app.js"></script>
+</body>
+</html>

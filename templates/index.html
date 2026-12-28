@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>WatChat - Online Watch Party Experience</title>
+    <meta name="description" content="WatChat is a synchronized watch party platform for watching videos with friends online. Create a room, invite everybody, and watch anything in real time.">
+
+    <link rel="stylesheet" href="/static/fonts/FluentEmoji/FluentEmojiFlat.css">
+    <link rel="stylesheet" href="/static/css/index.style.css">
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" />
+    
+    <meta name="google-site-verification" content="uYBbkKgryFG-7-Oucwyls7oADZHHeR2QzDtc52lrkzg" />
+    
+    <script src="/static/libs/toast-notification.js"></script>
+    
+    <meta name="theme-color" content="#0e0e0e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/static/manifest/manifest.json">
+    <link rel="apple-touch-icon" href="/static/manifest/icon_192.png">
+    
+    <meta property="og:title" content="WatChat - Online Watch Party Experience" />
+    <meta name="twitter:title" content="WatChat - Online Watch Party Experience" />
+    <meta property="og:url" content="https://WatChat.c0s.me/" />
+    <meta name="twitter:url" content="https://WatChat.c0s.me/" />
+    <meta property="og:description" content="WatChat is a synchronized watch party platform for watching videos with friends online. Create a room, invite everybody, and watch anything in real time." />
+    <meta name="twitter:description" content="WatChat is a synchronized watch party platform for watching videos with friends online. Create a room, invite everybody, and watch anything in real time." />
+    <meta property="og:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:image" content="https://watchat.c0s.me/static/images/banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    
+</head>
+
+<body>
+    <div id="pwa-install-banner" class="pwa-banner" style="display: none;">
+        <span>You can install WatChat's PWA version to achieve better performance & stability!</span>
+        <div class="pwa-actions">
+            <button id="pwa-install" class="btn btn-continue pwa-btn" style="width: auto;">Install</button>
+            <button id="pwa-not-yet" class="btn btn-text-only">Not Today</button>
+        </div>
+    </div>
+
+    <div class="chat-bg" style="background-image: url(/static/images/space.png)" id="chat-bg"></div>
+
+    <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" />
+
+    <div class="container-outer">
+        <div class="container-accent" aria-hidden="true">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+        </div>
+        
+        <div class="container" role="main">
+            <div class="theme-toggle-wrapper">
+                <a class="theme-editor-link" href="/theme" title="Edit app theme" aria-label="Edit app theme">🎨</a>
+                <a class="join-public-room" href="/room/Public/chat">
+                    <span>Join Public Room!</span>
+                </a>
+                <button id="themeToggle" class="theme-toggle" aria-pressed="false" title="Toggle theme">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+
+            <div class="logo-wrapper">
+                <img src="/static/manifest/icon_192.png" alt="Icon" class="top-icon" />
+                <img src="/static/images/title.png" alt="WatChat" class="text-logo" />
+            </div>
+
+            <div class="input-wrapper">
+                <div class="input-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                </div>
+                <input type="text" id="room" placeholder="Enter Room Name" name="room" required />
+            </div>
+
+            <div class="input-wrapper">
+                <button id="avatarBtn" type="button" class="avatar-btn" aria-label="Choose avatar"></button>
+                <input type="text" id="userName" class="name-field" placeholder="Enter Your Name" aria-label="Your name" />
+            </div>
+
+            <div class="actions-wrapper">
+                <button type="button" id="go" class="btn btn-continue">Continue</button>
+                <button type="button" id="gochat" class="btn btn-text-only">Enter Chat Only</button>
+            </div>
+
+            <div id="recentRoomsContainer" class="recent-rooms-wrapper">
+                <h3 class="recent-rooms-title">Recent Rooms</h3>
+                <div id="recentRoomsList" class="recent-rooms-list">
+                    </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container-outer" id="faqContainer" style="position: absolute; max-width: 85%; display: none; ">
+        <div class="container-accent" aria-hidden="true">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+        </div>
+        
+        <div class="container" role="main">
+            <button id="hideFaqBtn" class="info-icon hide-faq">➦</button>
+            <h2 class="faq-title">Frequently asked questions</h2>
+
+            <div style='display:flex;flex-direction:column;gap:2px;'><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Getting Started</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>1</span><strong style='font-size:.98rem;'>What is WatChat?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>In short terms, WatChat is an advanced watch party experience that lets people watch videos together remotely.</div><div style='margin-bottom:6px;'>A watch party is an app that lets you watch videos together without needing to be close to each other.</div></div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>2</span><strong style='font-size:.98rem;'>How do I start?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>First, you need to create or join a room (simply by choosing an arbitrary name for the room) and then invite your friends to the room.</div><div style='margin-bottom:6px;'>Then, when everyone is ready, each user should load their video file from their device, or provide an external video URL for the app to try to play. After that, play the video and get comfortable with the app's environment!</div><div style='margin-bottom:6px;'>And if you want to understand everything in five minutes, you can refer to the docs: <a href='https://docs.watchat.c0s.me/guides/getting-started' style='color:inherit;'>Getting Started</a>.</div></div></div></div></div><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Rooms &amp; Access</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>3</span><strong style='font-size:.98rem;'>Who can I invite to my room?</strong></div><div style='line-height:1.6;opacity:.9;'>Anyone. There is currently no participant-count limit, and anyone who has access to the room name can join it (unless the room is password protected).</div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>4</span><strong style='font-size:.98rem;'>Who can control the video?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>Anyone inside the room.</div><div style='margin-bottom:6px;'>If you want your room to be protected from outsiders, you can set up a password for your room. See <a href='https://docs.watchat.c0s.me/intro#private-rooms' style='color:inherit;'>Private Rooms</a>.</div></div></div></div></div><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Video &amp; Playback</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>5</span><strong style='font-size:.98rem;'>What kind of video can I watch here?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>Any kind, as long as it is a compatible video file. There is no limitation set by WatChat, since your video isn't even under our control.</div><div style='margin-bottom:6px;'>It can either be loaded offline from your device, or loaded online through an external video URL. Online videos are not tracked by WatChat, with the exception of online subtitle extraction. See <a href='https://docs.watchat.c0s.me/guides/video-player-usage#extracting-subtitles' style='color:inherit;'>Extracting Subtitles</a>.</div><div style='margin-bottom:6px;'>An exception to this is that some devices might have hardware incompatibility with x265 (HEVC and Nvidia) videos, depending on the device and GPU. See <a href='https://docs.watchat.c0s.me/guides/video-player-usage#loading-a-local-video' style='color:inherit;'>Loading a Local Video</a>.</div></div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>6</span><strong style='font-size:.98rem;'>How does the syncing system actually work?</strong></div><div style='line-height:1.6;opacity:.9;'>See <a href='https://docs.watchat.c0s.me/guides/video-player-usage#state-sync-architecture' style='color:inherit;'>State Sync Architecture</a> for a detailed explanation.</div></div></div></div><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Communication</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>7</span><strong style='font-size:.98rem;'>What are the communication capabilities aside from chatting?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>Aside from normal text chat, WatChat provides a Telegram-like multimedia system (GIFs, stickers, ...), voice chat (see <a href='https://docs.watchat.c0s.me/guides/chat-app-usage#voice-chat' style='color:inherit;'>Voice Chat</a>), and live streaming (see <a href='https://docs.watchat.c0s.me/guides/video-player-usage#live-streaming' style='color:inherit;'>Live Streaming</a>).</div></div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>8</span><strong style='font-size:.98rem;'>Do I need to download or install anything?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>No. Once you open the app for the first time, most of the app's files will get cached for later use.</div><div style='margin-bottom:6px;'>You can also install the app's PWA version, which is more stable than running the website in a browser tab. The process is automatic and is controlled by your browser.</div></div></div></div></div><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Privacy, Security &amp; Cost</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>9</span><strong style='font-size:.98rem;'>What are the security / privacy implications?</strong></div><div style='line-height:1.6;opacity:.9;'>You can get more details about security by checking out the documentation, especially <a href='https://docs.watchat.c0s.me/intro#security' style='color:inherit;'>Security</a>.</div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>10</span><strong style='font-size:.98rem;'>Is WatChat free?</strong></div><div style='line-height:1.6;opacity:.9;'>Yes. There is no user-data tracking and no payment-related functionality in this app.</div></div></div></div><div style='margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;'><div style='margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;'>Compatibility &amp; Limitations</div><div style='display:flex;flex-direction:column;gap:18px;'><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>11</span><strong style='font-size:.98rem;'>What platforms does WatChat support?</strong></div><div style='line-height:1.6;opacity:.9;'><div style='margin-bottom:6px;'>WatChat is designed for modern browsers and generally works on devices with browsers updated to around 2022 or later.</div><div style='margin-bottom:6px;'>Exception: Some parts of the app are not entirely compatible with iOS devices. This is because I don't have an iPhone to properly check device compatibility.</div></div></div><div><div style='display:flex;align-items:center;gap:8px;margin-bottom:6px;'><span style='display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;'>12</span><strong style='font-size:.98rem;'>What are some important limitations?</strong></div><div style='line-height:1.6;opacity:.9;'><ul style='margin:6px 0 0;padding-left:20px;line-height:1.6;opacity:.9;'><li><strong>Chat file uploads:</strong> The maximum file upload size in chat is 100 MB (this is only for the chat app, not the video player).</li><li><strong>Request rate:</strong> The maximum request rate is 150 requests per minute (RPM), which is quite enough for normal usage.</li><li><strong>Room names:</strong> A room name is limited to the following characters only: <code style='padding:1px 5px;border-radius:5px;border:1px solid currentColor;font-size:.8em;opacity:.75;'>A–Z</code> (both cases) and <code style='padding:1px 5px;border-radius:5px;border:1px solid currentColor;font-size:.8em;opacity:.75;'>0–9</code>.</li><li><strong>Messages:</strong> The maximum number of messages in a room is limited to 100,000.</li></ul></div></div><div style="margin-top:24px;padding-top:2px;border-top:1px solid currentColor;opacity:.95;"><div style="margin:0 0 12px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.55;">Why WatChat?</div><div style="display:flex;flex-direction:column;gap:18px;"><div><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;">13</span><strong style="font-size:.98rem;">Why should I consider WatChat over alternatives?</strong></div><div style="line-height:1.6;opacity:.9;"><div style="margin-bottom:6px;">WatChat is actively developed, with ongoing fixes and new features.</div><div style="margin-bottom:6px;">I created WatChat after using many different watch party services myself. In my experience, many of them were obsolete or out of service, while others had issues I wanted to solve. For example, local video support was often missing, dark mode was literally unavailable, and chat functionality was sometimes just elementary.</div><div style="margin-bottom:6px;">WatChat is designed to fix those problems with a responsive, multi-platform and direct experience with a very straightforward implementation of a watch party.</div></div></div></div></div></div></div></div>
+        </div>
+    </div>
+
+    <!-- Release Notes Modal -->
+    <div class="modal" id="releaseNotesModal">
+        <div class="modal-content">
+            <div class="liquidAss-effect" style="
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+            "></div>
+            <div class="liquidAss-shine" style="
+                border-radius: 10px;
+            "></div>
+            <div class="modal-header">
+                <h3>Release Notes</h3>
+                <button id="releaseNotesModalClose" class="close-btn">×</button>
+            </div>
+            <div class="modal-body" id="releaseNotesList">
+                <p class="empty-state">Loading...</p>
+            </div>
+            <div class="modal-footer contact-footer">
+                <div class="contact-title">If you want to get in touch or provide a feedback, you can use the links below.<br>I would love your suggestions for a new feature!</div>
+
+                <div class="contact-links">
+                    <a href="mailto:me@c0s.me" class="contact-link">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm0 2v.5l8 5 8-5V6H4zm16 12V8.85l-7.47 4.67a1 1 0 0 1-1.06 0L4 8.85V18h16z"/>
+                        </svg>
+                        <span>C0S Email</span>
+                    </a>
+
+                    <a href="https://t.me/watchat_app?direct" class="contact-link">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21.5 3.5 2.9 10.7c-1.27.51-1.26 1.2-.23 1.52l4.77 1.49 1.83 5.58c.22.61.11.85.75.85.49 0 .71-.22.98-.48l2.31-2.25 4.8 3.55c.88.49 1.52.24 1.74-.82L22.6 5.1c.33-1.31-.5-1.9-1.1-1.6zM8.17 13.37l10.83-6.84c.54-.33 1.04-.15.63.21l-8.77 7.91-.34 3.58-1.35-4.86-1-.31z"/>
+                        </svg>
+                        <span>Telegram Contact</span>
+                    </a>
+                </div>
+
+                <div class="contact-title">You can also check out
+                    <a href="https://docs.watchat.c0s.me" class="contact-links contact-link" style="display: contents;">
+                        <svg viewBox="0 0 192 192" aria-hidden="true" style="margin-bottom: -5px;">
+                            <path d="M 79.50,7.00 Q 77.00,7.00 69.00,9.50 Q 61.00,12.00 52.50,16.50 Q 44.00,21.00 34.50,29.50 Q 25.00,38.00 20.00,45.50 Q 15.00,53.00 11.50,61.50 Q 8.00,70.00 8.00,72.00 Q 8.00,74.00 7.00,76.50 Q 6.00,79.00 6.00,82.50 Q 6.00,86.00 5.50,86.50 Q 5.00,87.00 5.00,94.00 Q 5.00,101.00 6.50,107.00 Q 8.00,113.00 8.00,115.50 Q 8.00,118.00 12.00,126.50 Q 16.00,135.00 16.00,136.50 Q 16.00,138.00 17.00,138.50 Q 18.00,139.00 20.00,142.50 Q 22.00,146.00 26.50,151.50 Q 31.00,157.00 39.00,163.50 Q 47.00,170.00 56.00,174.50 Q 65.00,179.00 74.00,181.50 Q 83.00,184.00 91.00,184.50 Q 99.00,185.00 99.50,184.50 Q 100.00,184.00 107.50,183.50 Q 115.00,183.00 124.00,180.00 Q 133.00,177.00 139.50,173.00 Q 146.00,169.00 148.00,168.50 Q 150.00,168.00 151.00,166.50 Q 152.00,165.00 153.00,165.00 Q 154.00,165.00 161.50,157.50 Q 169.00,150.00 170.50,147.00 Q 172.00,144.00 173.50,142.50 Q 175.00,141.00 178.50,134.00 Q 182.00,127.00 184.50,118.00 Q 187.00,109.00 187.50,98.00 Q 188.00,87.00 187.50,86.50 Q 187.00,86.00 186.50,80.50 Q 186.00,75.00 184.00,68.50 Q 182.00,62.00 176.50,52.00 Q 171.00,42.00 165.00,35.50 Q 159.00,29.00 151.50,23.50 Q 144.00,18.00 136.50,14.50 Q 129.00,11.00 119.50,8.50 Q 110.00,6.00 96.50,6.00 Q 83.00,6.00 82.50,6.50 Q 82.00,7.00 79.50,7.00 Z M 41.00,155.00 Q 41.00,154.00 62.00,137.00 Q 83.00,120.00 87.50,118.50 Q 92.00,117.00 96.50,117.00 Q 101.00,117.00 106.50,119.00 Q 112.00,121.00 116.00,124.50 Q 120.00,128.00 120.00,129.50 Q 120.00,131.00 112.00,137.50 Q 104.00,144.00 100.50,146.00 Q 97.00,148.00 96.00,148.00 Q 95.00,148.00 85.50,141.00 Q 76.00,134.00 75.00,134.00 Q 74.00,134.00 73.00,135.00 Q 72.00,136.00 72.00,137.00 Q 72.00,138.00 78.00,143.00 Q 84.00,148.00 89.50,151.50 Q 95.00,155.00 106.50,160.00 Q 118.00,165.00 125.00,166.00 Q 132.00,167.00 132.50,168.50 Q 133.00,170.00 129.00,172.00 Q 125.00,174.00 118.00,176.00 Q 111.00,178.00 108.00,178.00 Q 105.00,178.00 104.50,178.50 Q 104.00,179.00 93.00,178.50 Q 82.00,178.00 73.50,175.50 Q 65.00,173.00 63.00,172.00 Q 61.00,171.00 60.50,169.50 Q 60.00,168.00 63.00,167.00 Q 66.00,166.00 68.50,166.00 Q 71.00,166.00 79.50,163.00 Q 88.00,160.00 88.50,159.00 Q 89.00,158.00 87.50,157.00 Q 86.00,156.00 83.50,156.00 Q 81.00,156.00 79.50,157.00 Q 78.00,158.00 72.50,159.50 Q 67.00,161.00 59.00,161.00 Q 51.00,161.00 47.00,159.50 Q 43.00,158.00 42.00,157.00 Q 41.00,156.00 41.00,155.00 Z M 91.50,102.00 Q 95.00,93.00 97.00,93.50 Q 99.00,94.00 102.00,101.50 Q 105.00,109.00 104.50,110.50 Q 104.00,112.00 102.00,111.50 Q 100.00,111.00 94.50,111.50 Q 89.00,112.00 88.50,111.50 Q 88.00,111.00 91.50,102.00 Z M 172.00,61.50 Q 174.00,61.00 176.00,65.50 Q 178.00,70.00 179.50,76.50 Q 181.00,83.00 181.00,94.50 Q 181.00,106.00 178.50,115.00 Q 176.00,124.00 174.50,126.00 Q 173.00,128.00 172.00,128.00 Q 171.00,128.00 169.50,120.50 Q 168.00,113.00 165.50,107.00 Q 163.00,101.00 162.00,101.00 Q 161.00,101.00 160.00,102.50 Q 159.00,104.00 159.00,106.00 Q 159.00,108.00 160.00,109.50 Q 161.00,111.00 163.00,118.50 Q 165.00,126.00 165.00,132.00 Q 165.00,138.00 162.50,143.50 Q 160.00,149.00 157.50,148.50 Q 155.00,148.00 145.00,140.50 Q 135.00,133.00 133.50,134.50 Q 132.00,136.00 132.00,137.00 Q 132.00,138.00 142.00,146.00 Q 152.00,154.00 151.50,155.50 Q 151.00,157.00 146.00,159.00 Q 141.00,161.00 133.50,161.00 Q 126.00,161.00 120.50,159.50 Q 115.00,158.00 110.50,156.00 Q 106.00,154.00 105.50,152.50 Q 105.00,151.00 114.00,144.00 Q 123.00,137.00 130.50,129.50 Q 138.00,122.00 145.00,113.50 Q 152.00,105.00 156.50,98.00 Q 161.00,91.00 163.50,85.50 Q 166.00,80.00 168.00,73.50 Q 170.00,67.00 170.00,64.50 Q 170.00,62.00 172.00,61.50 Z M 17.50,63.50 Q 19.00,61.00 20.00,61.00 Q 21.00,61.00 22.00,62.00 Q 23.00,63.00 23.00,65.00 Q 23.00,67.00 25.00,73.50 Q 27.00,80.00 32.50,90.50 Q 38.00,101.00 42.50,107.00 Q 47.00,113.00 53.50,120.00 Q 60.00,127.00 60.00,128.50 Q 60.00,130.00 58.00,132.00 Q 56.00,134.00 46.00,141.50 Q 36.00,149.00 34.50,149.00 Q 33.00,149.00 32.00,148.00 Q 31.00,147.00 29.50,143.00 Q 28.00,139.00 28.00,132.00 Q 28.00,125.00 29.00,120.50 Q 30.00,116.00 32.00,111.50 Q 34.00,107.00 33.50,105.00 Q 33.00,103.00 31.50,102.00 Q 30.00,101.00 27.00,108.50 Q 24.00,116.00 23.50,121.00 Q 23.00,126.00 22.00,127.00 Q 21.00,128.00 20.00,128.00 Q 19.00,128.00 18.00,126.50 Q 17.00,125.00 14.50,116.50 Q 12.00,108.00 12.00,104.00 Q 12.00,100.00 11.50,99.50 Q 11.00,99.00 11.50,90.00 Q 12.00,81.00 14.00,73.50 Q 16.00,66.00 17.50,63.50 Z M 160.00,41.00 Q 161.00,41.00 162.50,43.50 Q 164.00,46.00 164.50,53.50 Q 165.00,61.00 162.50,70.00 Q 160.00,79.00 158.50,82.00 Q 157.00,85.00 155.50,85.50 Q 154.00,86.00 149.50,79.50 Q 145.00,73.00 143.50,72.00 Q 142.00,71.00 141.00,74.00 Q 140.00,77.00 145.00,83.50 Q 150.00,90.00 150.50,93.00 Q 151.00,96.00 144.50,104.50 Q 138.00,113.00 133.00,118.00 Q 128.00,123.00 126.50,123.00 Q 125.00,123.00 122.50,121.00 Q 120.00,119.00 120.00,118.00 Q 120.00,117.00 122.00,112.50 Q 124.00,108.00 131.50,85.00 Q 139.00,62.00 149.00,51.50 Q 159.00,41.00 160.00,41.00 Z M 31.00,42.00 Q 32.00,41.00 33.00,41.00 Q 34.00,41.00 44.00,51.50 Q 54.00,62.00 63.00,88.50 Q 72.00,115.00 72.00,117.00 Q 72.00,119.00 70.00,121.00 Q 68.00,123.00 66.50,123.00 Q 65.00,123.00 59.50,117.50 Q 54.00,112.00 48.00,104.00 Q 42.00,96.00 42.00,93.50 Q 42.00,91.00 47.50,84.00 Q 53.00,77.00 52.00,74.00 Q 51.00,71.00 50.00,71.50 Q 49.00,72.00 44.00,78.50 Q 39.00,85.00 37.00,84.50 Q 35.00,84.00 31.50,73.50 Q 28.00,63.00 28.00,56.00 Q 28.00,49.00 29.00,46.00 Q 30.00,43.00 31.00,42.00 Z M 40.00,36.50 Q 39.00,34.00 41.50,32.50 Q 44.00,31.00 48.00,30.00 Q 52.00,29.00 56.50,29.00 Q 61.00,29.00 66.00,30.00 Q 71.00,31.00 76.00,33.00 Q 81.00,35.00 83.00,35.00 Q 85.00,35.00 87.00,33.00 Q 89.00,31.00 80.50,28.00 Q 72.00,25.00 65.50,24.50 Q 59.00,24.00 58.50,23.50 Q 58.00,23.00 58.00,22.00 Q 58.00,21.00 60.50,19.50 Q 63.00,18.00 74.00,15.00 Q 85.00,12.00 97.00,12.00 Q 109.00,12.00 113.50,13.00 Q 118.00,14.00 125.50,17.00 Q 133.00,20.00 132.50,22.00 Q 132.00,24.00 128.50,24.00 Q 125.00,24.00 116.50,26.50 Q 108.00,29.00 98.00,34.00 Q 88.00,39.00 77.00,47.00 Q 66.00,55.00 67.50,57.00 Q 69.00,59.00 70.00,59.00 Q 71.00,59.00 83.00,50.50 Q 95.00,42.00 98.00,43.00 Q 101.00,44.00 108.50,49.00 Q 116.00,54.00 118.00,56.00 Q 120.00,58.00 122.00,58.50 Q 124.00,59.00 125.50,57.00 Q 127.00,55.00 122.00,51.00 Q 117.00,47.00 111.50,43.50 Q 106.00,40.00 106.50,38.00 Q 107.00,36.00 116.00,33.00 Q 125.00,30.00 131.50,29.50 Q 138.00,29.00 144.50,30.50 Q 151.00,32.00 152.00,33.00 Q 153.00,34.00 153.00,35.50 Q 153.00,37.00 138.00,52.00 Q 123.00,67.00 123.00,68.50 Q 123.00,70.00 118.50,83.50 Q 114.00,97.00 113.00,97.00 Q 112.00,97.00 111.00,95.50 Q 110.00,94.00 106.00,80.50 Q 102.00,67.00 96.50,67.00 Q 91.00,67.00 86.50,81.50 Q 82.00,96.00 80.50,96.50 Q 79.00,97.00 74.00,81.50 Q 69.00,66.00 55.00,52.50 Q 41.00,39.00 40.00,36.50 Z"/>
+                        </svg>
+                        <span>WatChat Docs</span>
+                    </a>
+                    for detailed guides and usage tips!
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <button id="showFaqBtn" class="top-left-btn info-icon show-faq" type="button" title="Frequently asked questions" aria-label="FAQ">
+        <svg width="30" height="30" viewBox="0 0 512 420.794" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path fill-rule="nonzero" d="M365.115 411.466l-41.555-48.032H168.499c-8.77 0-16.722-3.669-22.406-9.542l-34.239 32.84a17.242 17.242 0 01-12.855 5.73c-9.545 0-17.285-7.74-17.285-17.285v-71.248H38.913C17.662 303.929 0 286.269 0 265.016V38.913C0 17.834 17.802 0 38.913 0h390.993c21.283 0 38.914 17.631 38.914 38.913v51.92h11.975c17.088 0 31.205 14.12 31.205 31.205v210.199c0 17.103-14.103 31.197-31.205 31.197h-78.294l-1.835 38.455c.012 10.605-8.657 18.905-19.061 18.905-8.201 0-11.857-3.969-16.49-9.328zM156.443 166.073h-28.111v41.447H95.263V95.864h67.793l-4.134 28.583h-30.59v15.007h28.111v26.619zm36.922 41.447h-31.046l26.786-111.656h51.092l26.787 111.656h-31.046l-3.806-17.686h-34.965l-3.802 17.686zm16.535-77.542l-6.778 31.449h22.893l-6.613-31.263-9.502-.186zm123.313 73.434l-14.057 4.108c-18.519 0-30.973-5.121-37.366-15.363-3.309-5.121-5.623-10.87-6.947-17.242-1.321-6.372-1.983-14.083-1.983-23.135 0-20.365 3.528-35.223 10.582-44.574 7.055-9.348 19.732-14.022 38.031-14.022 18.298 0 31.031 4.703 38.196 14.112 7.165 9.409 10.747 24.238 10.747 44.484 0 15.126-2.921 27.333-8.762 36.623l14.101 8.094-8.599 20.545-33.943-6.842v-6.788zm-24.805-23.762h13.727c4.517 0 7.8-.566 9.838-1.698 2.041-1.129 3.057-3.722 3.057-7.769v-46.45h-13.888c-4.41 0-7.633.567-9.674 1.696-2.038 1.132-3.06 3.722-3.06 7.771v46.45zM98.999 375.177l92.307-88.533h238.6c11.903 0 21.629-9.734 21.629-21.628V38.913c0-11.894-10.013-21.628-21.629-21.628H38.913c-11.615 0-21.628 10.007-21.628 21.628v226.103c0 11.697 9.726 21.628 21.628 21.628h60.086v88.533z"/>
+        </svg>
+    </button>
+
+    <button id="releaseNotesBtn" class="top-left-btn info-icon releases" type="button" title="Release Notes" aria-label="Release notes">ⓘ
+        <span class="diff-badge" id="releaseNotesDiff" style="margin-left: -5px; display: none;"></span>
+    </button>
+    <span id="versionNumber" class="version-number">&nbsp;WatChat&nbsp;</span>
+
+    <svg style="display: none">
+        <filter
+            id="ass-distortion"
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            filterUnits="objectBoundingBox"
+        >
+            <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.001 0.001"
+                numOctaves="1"
+                seed="5"
+                result="turbulence"
+            />
+            <feComponentTransfer in="turbulence" result="mapped">
+                <feFuncR type="gamma" amplitude="1" exponent="10" offset="0.5" />
+                <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
+                <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
+            </feComponentTransfer>
+
+            <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap" />
+
+            <feSpecularLighting
+                in="softMap"
+                surfaceScale="5"
+                specularConstant="1"
+                specularExponent="100"
+                lighting-color="white"
+                result="specLight"
+            >
+            <fePointLight x="-200" y="-200" z="300" />
+            </feSpecularLighting>
+
+            <feComposite
+                in="specLight"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="litImage"
+            />
+
+            <feDisplacementMap
+                in="SourceGraphic"
+                in2="softMap"
+                scale="150"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+        </filter>
+    </svg>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "WatChat",
+        "url": "https://watchat.c0s.me/"
+    }
+    </script>
+    <script src="/static/js/theme.app.js"></script>
+    <script src="/static/js/index.app.js"></script>
+    <script src="/static/js/sw-register.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#0e0e0e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>WatChat Theme Editor</title>
+
+    <link rel="stylesheet" href="/static/fonts/FluentEmoji/FluentEmojiFlat.css">
+    <link rel="stylesheet" href="/static/css/chat.style.css">
+    <link rel="stylesheet" href="/static/css/index.style.css">
+    <link rel="stylesheet" href="/static/css/theme.style.css">
+    
+    <script src="/static/libs/toast-notification.js"></script>
+    <style>
+        /* AppTheme owns a full-height scroll container. */
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body.app-theme-body {
+            min-height: 0 !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+
+        #appThemePage {
+            box-sizing: border-box;
+            height: 100vh !important;
+            height: 100dvh !important;
+            overflow-x: hidden !important;
+            overflow-y: scroll !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+    <link rel="manifest" href="/static/manifest/manifest.json">
+    <link rel="apple-touch-icon" href="/static/manifest/icon_192.png">
+</head>
+<body class="app-theme-body dark-mode">
+    <div class="chat-bg" style="background-image: url(/static/images/space.png)" id="chat-bg"></div>
+
+    <main class="app-theme-page" id="appThemePage">
+        <header class="theme-page-header theme-liquid-surface">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+            <a class="icon-btn theme-back-button" href="/" aria-label="Back to WatChat" title="Back to WatChat">➦</a>
+            <div class="theme-page-title">
+                <h1 style="transform: translate(0, 2.5px);">Edit Theme</h1>
+                <p style="transform: translate(0, 2.5px);">Modify, preview and share your theme here.</p>
+            </div>
+            <button type="button" class="theme-action-button" id="exportThemeHeaderButton">Copy Theme Link</button>
+        </header>
+
+        <section class="theme-import-notice theme-liquid-surface" id="themeImportNotice" aria-live="polite">
+            <div class="liquidAss-effect"></div>
+            <div class="liquidAss-shine"></div>
+            <span id="themeImportNoticeText">Paste a theme link or its JSON export to preview and use it.</span>
+            <button type="button" class="theme-action-button compact" id="importThemeButton">Import Theme</button>
+        </section>
+
+        <div class="app-theme-layout">
+            <section class="theme-preview-column" aria-label="Theme preview">
+                <div class="theme-mode-tabs theme-liquid-surface" role="tablist" aria-label="Preview mode">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <button type="button" class="theme-mode-tab active" data-theme-mode="dark" role="tab" aria-selected="true">Dark</button>
+                    <button type="button" class="theme-mode-tab" data-theme-mode="light" role="tab" aria-selected="false">Light</button>
+                </div>
+
+                <div class="theme-preview-device theme-liquid-surface">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <div class="theme-preview-background" id="themePreviewBackground" style="background-image: url(/static/images/space.png)"></div>
+                    <div class="theme-preview-content">
+                        <div class="theme-preview-chat-header theme-liquid-surface">
+                            <div class="liquidAss-effect"></div>
+                            <div class="liquidAss-shine"></div>
+                            <span class="theme-preview-avatar">W</span>
+                            <div>
+                                <strong style="font-size: 1rem; transform: translate(0, 2.5px);">WatChat</strong>
+                                <small style="font-size: 0.75rem;"> 3 messages</small>
+                            </div>
+                            <span class="theme-preview-more">&bull;&bull;&bull;</span>
+                        </div>
+                        <div class="theme-preview-messages">
+                            <div class="theme-preview-message incoming">
+                                <strong>User</strong>
+                                <p>Messages will be shown here.</p>
+                                <small>12:45</small>
+                            </div>
+                            <div class="theme-preview-message outgoing">
+                                <p>Changing the theme updates the interface in realtime.</p>
+                                <small>12:46 ✓</small>
+                            </div>
+                            <div class="theme-preview-message incoming compact">
+                                <strong>User</strong>
+                                <p>Make sure to save your theme before leaving!</p>
+                                <small>12:48</small>
+                            </div>
+                        </div>
+                        <div class="theme-preview-composer theme-liquid-surface">
+                            <div class="liquidAss-effect"></div>
+                            <div class="liquidAss-shine"></div>
+                            <span>Message</span>
+                            <b>➤</b>
+                        </div>
+                    </div>
+                </div>
+                <p class="theme-preview-caption">Previewing <strong id="themePreviewModeText">dark</strong> mode</p>
+            </section>
+
+            <section class="theme-editor-card theme-liquid-surface" aria-label="Theme colours">
+                <div class="liquidAss-effect"></div>
+                <div class="liquidAss-shine"></div>
+                <div class="theme-editor-card-heading">
+                    <div>
+                        <span class="theme-kicker">Editing</span>
+                        <h2><span id="themeEditorModeText">Dark</span> palette</h2>
+                    </div>
+                </div>
+                <div class="theme-field-groups" id="themeFieldGroups"></div>
+            </section>
+
+            <aside class="theme-actions-column">
+                <section class="theme-background-card theme-liquid-surface">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <span class="theme-kicker">Background image</span>
+                    <h2><span id="themeBackgroundModeText">Dark</span> mode</h2>
+                    <p>Upload an image to be used for your theme's background image.</p>
+                    <input type="file" id="themeBackgroundInput" accept="image/*" hidden>
+                    <button type="button" class="theme-action-button wide" id="themeBackgroundUploadButton">Choose Image</button>
+                    <button type="button" class="theme-text-button" id="themeBackgroundClearButton">Use the default space image</button>
+                    <span class="theme-background-status" id="themeBackgroundStatus"></span>
+                </section>
+
+                <section class="theme-actions-card theme-liquid-surface">
+                    <div class="liquidAss-effect"></div>
+                    <div class="liquidAss-shine"></div>
+                    <button type="button" class="theme-action-button primary wide" id="saveThemeButton">Save Theme</button>
+                    <button type="button" class="theme-action-button wide" id="exportThemeButton">Copy Share Link</button>
+                    <button type="button" class="theme-action-button danger wide" id="resetThemeButton">Reset Saved Theme</button>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <svg style="display: none">
+        <filter
+            id="ass-distortion"
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            filterUnits="objectBoundingBox"
+        >
+            <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.001 0.001"
+                numOctaves="1"
+                seed="5"
+                result="turbulence"
+            />
+            <!-- Seeds: 14, 17,  -->
+
+            <feComponentTransfer in="turbulence" result="mapped">
+                <feFuncR type="gamma" amplitude="1" exponent="10" offset="0.5" />
+                <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
+                <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
+            </feComponentTransfer>
+
+            <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap" />
+
+            <feSpecularLighting
+                in="softMap"
+                surfaceScale="5"
+                specularConstant="1"
+                specularExponent="100"
+                lighting-color="white"
+                result="specLight"
+            >
+            <fePointLight x="-200" y="-200" z="300" />
+            </feSpecularLighting>
+
+            <feComposite
+                in="specLight"
+                operator="arithmetic"
+                k1="0"
+                k2="1"
+                k3="1"
+                k4="0"
+                result="litImage"
+            />
+
+            <feDisplacementMap
+                in="SourceGraphic"
+                in2="softMap"
+                scale="150"
+                xChannelSelector="R"
+                yChannelSelector="G"
+            />
+        </filter>
+    </svg>
+
+    <script src="/static/js/theme.app.js"></script>
+</body>
+</html>

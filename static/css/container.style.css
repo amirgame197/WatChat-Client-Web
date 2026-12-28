@@ -1,0 +1,149 @@
+:root { 
+    --splitter-size: 10px; 
+    --min-split: 0.1; 
+    --max-split: 0.9; 
+}
+
+html,body { 
+    height:100%; 
+    margin:0; 
+}
+
+body {
+    background:#000;
+    overflow:hidden;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, Arial, sans-serif;
+}
+
+#container {
+    position:relative;
+    width:100vw;
+    height:100dvh;
+}
+
+.pane {
+    position:absolute;
+    background-color: #0e0e0e;
+    outline: #0e0e0e solid 3px;
+    box-sizing:border-box;
+    display:flex;
+}
+
+.pane .container { 
+    width:100%; 
+    height:100%; 
+
+}
+
+iframe { 
+    width:100%; 
+    height:100%; 
+    border:0; 
+    display:block; 
+}
+
+/* ! Splitter styles */
+
+#splitter {
+    position:absolute;
+    z-index:2000;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(4px);
+    transition: background .12s;
+    touch-action:none;
+}
+
+#splitter:hover { 
+    background: rgba(255,255,255,0.06); 
+}
+
+/* ? Portrait (horizontal splitter) */
+
+.portrait #splitter { 
+    height: var(--splitter-size); 
+    width:100%; cursor:row-resize; 
+}
+
+/* ? Landscape (vertical splitter) */
+
+.landscape #splitter { 
+    width: var(--splitter-size); 
+    height:100%; cursor:col-resize; 
+}
+
+/* ? Control buttons */
+
+.controls {
+    position: absolute;
+    z-index: 3000;
+    left: 12px;
+    bottom: 12px;
+    display:flex;
+    gap:8px;
+}
+
+.btn {
+    background:#0e0e0e;
+    border:1px solid rgba(255,255,255,0.06);
+    padding:6px 8px;
+    border-radius:6px;
+    color:#fff;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+}
+
+.btn:active { 
+    transform:translateY(1px); 
+}
+
+.pane-controls {
+    position:absolute;
+    z-index:3000;
+    left: 8px;
+    bottom: 8px;
+    display:flex;
+    gap:8px;
+}
+
+.pane-controls-right {
+    left: auto;
+    right: 8px;
+}
+
+.icon-btn {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(3px);
+    box-shadow: inset 2px 2px 1px 0 rgba(255, 255, 255, 0.15), inset -1px -1px 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.icon-btn img {
+    width:70%;
+    height:70%;
+    pointer-events:none;
+}
+
+/* ? Controls hidden by default, shown when user is active */
+.pane-controls,
+.pane-controls-right {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+/* ? When container has .controls-visible, show controls */
+#container.controls-visible .pane-controls,
+#container.controls-visible .pane-controls-right {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
