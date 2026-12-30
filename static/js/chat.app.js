@@ -2176,6 +2176,36 @@ function createMessageHTML(message, animate = false, mediaFade = true) {
     const animationClass = animate ? '' : 'no-animation';
 
     let convertedMessageContent = convertMarkdown(message.content);
+
+    // ? If the message contains a link to another message in the same room, convert it to a clickable jump link
+    if (typeof message.content === 'string' && message.content.includes('/room/') && message.content.includes('/chat/')) {
+        const messageContentTemplate = document.createElement('template');
+        messageContentTemplate.innerHTML = convertedMessageContent;
+        messageContentTemplate.content.querySelectorAll('a').forEach(link => {
+            const linkUrl = new URL(link.href, location.href);
+            if (linkUrl.origin !== location.origin) return;
+
+            const pathParts = linkUrl.pathname.split('/');
+            if (pathParts.length !== 5 || pathParts[1] !== 'room' || pathParts[3] !== 'chat') return;
+
+            let linkedRoom;
+            let linkedMessageId;
+            try {
+                linkedRoom = decodeURIComponent(pathParts[2]);
+                linkedMessageId = decodeURIComponent(pathParts[4]);
+            } catch {
+                return;
+            }
+            if (linkedRoom !== currentRoom || !linkedMessageId) return;
+
+            link.href = '#';
+            link.removeAttribute('target');
+            link.removeAttribute('rel');
+            link.dataset.messageJumpId = linkedMessageId;
+            link.textContent = `Jump to message ID ${linkedMessageId.slice(0, 8)}`;
+        });
+        convertedMessageContent = messageContentTemplate.innerHTML;
+    }
     
     // ? Highlight hashtags
     convertedMessageContent = convertedMessageContent.replace(/#[\p{L}\p{N}_]+/gu, '<span class="hashtag-span">$&</span>');
@@ -6211,6 +6241,15 @@ function attachMessageEventListeners(root = document) {
             };
             
             showUserProfile(user);
+        });
+    });
+
+    // ! Jump to linked messages in the current room
+    findElements('a[data-message-jump-id]').forEach(el => {
+        if (messageEventListenersCleanup.has(el)) return;
+        addMessageEventListener(el, 'click', (e) => {
+            e.preventDefault();
+            tryScrollingToMessage(el.dataset.messageJumpId);
         });
     });
 
