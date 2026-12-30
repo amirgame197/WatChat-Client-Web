@@ -1,4 +1,4 @@
-const DYNAMIC_CACHE = "dynamic-v259";
+const DYNAMIC_CACHE = "dynamic-v260";
 const DYNAMIC_EXTENSIONS = [
     ".html", ".css", ".js"
 ];
