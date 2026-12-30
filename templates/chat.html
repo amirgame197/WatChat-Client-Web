@@ -25,8 +25,8 @@
     <meta name="twitter:title" content="WatChat • {{ room_alias }}" />
     <meta property="og:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
     <meta name="twitter:url" content="https://WatChat.c0s.me/room/{{ room_alias }}" />
-    <meta property="og:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room and Start Chatting Instantly." />
-    <meta name="twitter:description" content="Watch Movies & Chat Together! • Click to Join {{ room_alias }} Room and Start Chatting Instantly." />
+    <meta property="og:description" content="{{ og_description }}" />
+    <meta name="twitter:description" content="{{ og_description }}" />
     <meta property="og:image" content="https://watchat.c0s.me/static/images/banner.png" />
     <meta name="twitter:image" content="https://watchat.c0s.me/static/images/banner.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -505,6 +505,7 @@
         <div class="context-menu-item" data-action="reply">💬 Reply</div>
         <div class="context-menu-item" data-action="react">❤️ React</div>
         <div class="context-menu-item" data-action="copy">📋 Copy Text</div>
+        <div class="context-menu-item" data-action="link">🔗 Copy Link</div>
         <div class="context-menu-item" data-action="pin">📌 Pin</div>
         <div class="context-menu-item" data-action="download"style="display: none;">💾 Download</div>
         <div class="context-menu-item" data-action="save" style="display: none;">®️ Add to Recent</div>
@@ -859,6 +860,7 @@
     </svg>
     <script>
         const ROOM_ALIAS = "{{ room_alias }}";
+        const JUMP_MESSAGE_ID = "{{ jump_message_id }}";
         const VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";
         const VOICE_AUDIO_BITRATE = Number("{{ voice_audio_bitrate }}");
     </script>

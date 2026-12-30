@@ -184,6 +184,7 @@ const searchInputFingerprint = document.getElementById('searchInputFingerprint')
 const searchFingerprintChip = document.getElementById('searchFingerprintChip');
 let searchInputControlsTimeout;
 let lastTypingEmit = 0;
+const jumpMessageId = JUMP_MESSAGE_ID;
 
 
 // ! ============================================
@@ -1533,6 +1534,11 @@ async function loadInitialMessages() {
     if (loadingSkeleton) {
         loadingSkeleton.style.opacity = 0;
         setTimeout(() => loadingSkeleton.remove(), 1000);
+    }
+
+    if (jumpMessageId != "None") {
+        window.history.replaceState({}, '', window.location.pathname.replace(/\/[^/]+\/?$/, ''));
+        setTimeout(() => tryScrollingToMessage(jumpMessageId), 1500);
     }
 }
 
@@ -5083,6 +5089,12 @@ function handleContextMenuAction(action, event) {
             }
             break;
         
+        case 'link':
+            if (message) {
+                copyText(`${location.origin}/room/${currentRoom}/chat/${message.id}`, "Message link copied to clipboard");
+            }
+            break;
+        
         case 'pin':
             pinMessage(contextMenuMessage);
             break;
@@ -5134,8 +5146,8 @@ function handleContextMenuAction(action, event) {
     hideContextMenu();
 }
 
-function copyText(text) {
-    if (!isPhone) showToast("Copied to clipboard");
+function copyText(text, copied_toast="Copied to clipboard") {
+    if (!isPhone) showToast(copied_toast);
     
     if (navigator.clipboard?.writeText) {
         return navigator.clipboard.writeText(text);

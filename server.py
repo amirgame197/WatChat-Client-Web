@@ -183,13 +183,21 @@ def room(room_alias):
 
 
 @app.route('/room/<room_alias>/chat')
+@app.route('/room/<room_alias>/chat/<jump_message_id>')
 @global_rate_limit()
-def chat(room_alias):
+def chat(room_alias, jump_message_id=None):
     """Render the chat room
     """
+    if jump_message_id is None:
+        og_description = f"Watch movies & chat together! • Click to join {room_alias} room and start chatting instantly."
+    else:
+        og_description = f"Open the link to see this message in {room_alias}."
+
     return render_template(
         'chat.html',
         room_alias=room_alias,
+        og_description=og_description,
+        jump_message_id=jump_message_id,
         vapid_public_key=VAPID_PUBLIC_KEY,
         voice_audio_bitrate=WEBRTC_VOICE_AUDIO_BITRATE
     )
