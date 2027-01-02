@@ -5036,7 +5036,7 @@ function shareRoomLink() {
 // ! Context Menu
 // ! ============================================
 
-function showContextMenu(x, y, messageId, messageFingerprint) {
+function showContextMenu(x, y, messageId, messageFingerprint, selectedLink=null) {
     const menu = document.getElementById('contextMenu');
     const isOwnMessage = messageFingerprint === currentFingerPrint;
     const message = messages.find(m => m.id === messageId);
@@ -5062,8 +5062,14 @@ function showContextMenu(x, y, messageId, messageFingerprint) {
         pinItem.textContent = '📌 Pin';
         pinItem.dataset.action = 'pin';
     }
+
+    // ? If the context menu has called with a selected link, store the link into the button's dataset
+    if (selectedLink)
+        menu.querySelector('[data-action="selectedlink"]').dataset.link = selectedLink;
     
     // ? Show/hide options based on ownership and message state
+    menu.querySelector('[data-action="postlink"]').style.display = !selectedLink ? 'block' : 'none';
+    menu.querySelector('[data-action="selectedlink"]').style.display = selectedLink ? 'block' : 'none';
     menu.querySelector('[data-action="download"]').style.display = isMedia ? 'block' : 'none';
     menu.querySelector('[data-action="save"]').style.display = isImgOrGif ? 'block' : 'none';
     menu.querySelector('[data-action="edit"]').style.display = isOwnMessage ? 'block' : 'none';
@@ -5104,7 +5110,7 @@ function hideContextMenu(protectionOverride = false) {
     contextMenuActive = false;
 }
 
-function handleContextMenuAction(action, event) {
+function handleContextMenuAction(item, action, event) {
     if (!contextMenuMessage) return;
     
     const message = messages.find(m => m.id === contextMenuMessage);
@@ -5120,9 +5126,15 @@ function handleContextMenuAction(action, event) {
             }
             break;
         
-        case 'link':
+        case 'postlink':
             if (message) {
                 copyText(`${location.origin}/room/${currentRoom}/chat/${message.id}`, "Message link copied to clipboard");
+            }
+            break;
+        
+        case 'selectedlink':
+            if (message) {
+                copyText(item.dataset.link, "Selected link copied to clipboard");
             }
             break;
         
@@ -6254,6 +6266,19 @@ function attachMessageEventListeners(root = document) {
         });
     });
 
+    // ! Copy message links on right-click or long press (context menu override)
+    findElements('.message-text a:not([data-message-jump-id])').forEach(el => {
+        if (messageEventListenersCleanup.has(el)) return;
+        const messageEl = el.closest('.message');
+        const messageFingerprint = messageEl.dataset.messageFingerprint || '';
+
+        addMessageEventListener(el, 'contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            showContextMenu(e.clientX, e.clientY, messageEl.dataset.messageId, messageFingerprint, selectedLink=el.href);
+        });
+    });
+
     // ! Context menu (right-click or long press)
     const newMessagesForSizing = [];
     findElements('.message').forEach(el => {
@@ -6778,7 +6803,7 @@ function initializeEventListeners() {
     document.querySelectorAll('.context-menu-item').forEach(item => {
         item.addEventListener('click', (e) => {
             e.stopPropagation(); // ? Prevent click-outside handler from firing
-            handleContextMenuAction(item.dataset.action, e);
+            handleContextMenuAction(item, item.dataset.action, e);
         });
     });
     
