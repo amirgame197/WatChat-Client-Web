@@ -1539,6 +1539,7 @@ async function loadInitialMessages() {
     if (jumpMessageId != "None") {
         window.history.replaceState({}, '', window.location.pathname.replace(/\/[^/]+\/?$/, ''));
         setTimeout(() => tryScrollingToMessage(jumpMessageId), 1500);
+        jumpMessageId == "None";
     }
 }
 
