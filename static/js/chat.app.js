@@ -22,6 +22,7 @@ let avatarUrl = '';
 let onlineUsers = [];
 let recentMedia = [];
 let replyingTo = null;
+let editingMessage = null;
 let contextMenuMessage = null;
 let contextMenuProtectionActive = false;
 let reactionPickerProtectionActive = false;
@@ -2684,6 +2685,24 @@ function formatDataTime(seconds) {
 // ! ============================================
 
 function sendMessage() {
+    if (editingMessage) {
+        const newContent = messageInput.value;
+        if (!newContent.trim()) return;
+
+        if (newContent.trim() !== editingMessage.content) {
+            socket.emit('edit_message', {
+                room: currentRoom,
+                message_id: editingMessage.id,
+                content: newContent,
+                token: loadedToken,
+                fingerprint: currentFingerPrint
+            });
+        }
+
+        cancelMessageEdit();
+        return;
+    }
+
     if (pendingFile) {
         uploadFile(pendingFile);
         return;
@@ -2776,17 +2795,41 @@ function emitMessage(room, content, type, media_url, reply_to, fingerprint) {
 }
 
 function editMessage(messageId, currentText) {
-    const newContent = prompt('Edit message:', currentText);
-    if (newContent !== null && newContent.trim() !== '' && newContent.trim() !== currentText) {
-
-        socket.emit('edit_message', {
-            room: currentRoom,
-            message_id: messageId,
-            content: newContent,
-            token: loadedToken,
-            fingerprint: currentFingerPrint
-        });
+    if (pendingFile) {
+        showToast('Remove the pending attachment before editing a message');
+        return;
     }
+
+    if (editingMessage) cancelMessageEdit();
+    cancelReply();
+    editingMessage = { id: messageId, content: currentText };
+
+    const preview = document.getElementById('replyPreview');
+    const previewContent = preview.querySelector('.reply-content');
+    previewContent.innerHTML = `<span class="reply-to-name">Editing message
+        <span class="reply-to-text">${convertMarkdown(currentText)}</span></span>`;
+    
+    previewContent._replyClickHandler = () => tryScrollingToMessage(messageId);
+    previewContent.addEventListener('click', previewContent._replyClickHandler);
+    preview.classList.add('active');
+
+    sendBtnReady.src = '/static/images/edit.png';
+    sendBtnReady.alt = 'Edit Message';
+
+    messageInput.value = currentText;
+    messageInput.style.height = 'auto';
+
+    messageInput.focus();
+    messageInputBlurred = false;
+
+    setTimeout(() => {
+        const lineHeight = parseInt(getComputedStyle(messageInput).lineHeight);
+        messageInput.style.height = Math.min(messageInput.scrollHeight, lineHeight * 6) + 'px';
+    }, 250);
+
+    updateSendBtnState('ready');
+    liquidAssEffectInput.classList.add('reply-active');
+    liquidAssShineInput.classList.add('reply-active');
 }
 
 function deleteMessage(messageId) {
@@ -2852,6 +2895,7 @@ function removeReaction(messageId, emoji) {
 function replyToMessage(messageId) {
     const message = messages.find(m => m.id === messageId);
     if (!message) return;
+    if (editingMessage) cancelMessageEdit();
     
     //navigator.vibrate(10);
     replyingTo = messageId;
@@ -2883,8 +2927,8 @@ function replyToMessage(messageId) {
     previewContent._replyClickHandler = () => tryScrollingToMessage(messageId);
     previewContent.addEventListener('click', previewContent._replyClickHandler);
     
-    document.getElementById('liquidAssEffectInput').classList.add('reply-active');
-    document.getElementById('liquidAssShineInput').classList.add('reply-active');
+    liquidAssEffectInput.classList.add('reply-active');
+    liquidAssShineInput.classList.add('reply-active');
 
     messageInput.focus();
     messageInputBlurred = false;
@@ -2901,8 +2945,19 @@ function cancelReply() {
     }
 
     if (preview) preview.classList.remove('active');
-    document.getElementById('liquidAssEffectInput').classList.remove('reply-active');
-    document.getElementById('liquidAssShineInput').classList.remove('reply-active');
+    liquidAssEffectInput.classList.remove('reply-active');
+    liquidAssShineInput.classList.remove('reply-active');
+}
+
+function cancelMessageEdit() {
+    editingMessage = null;
+    messageInput.value = '';
+    messageInput.style.height = 'auto';
+    sendBtnReady.src = '/static/images/send.png';
+    sendBtnReady.alt = 'Send Message';
+    cancelReply();
+    stopTyping();
+    updateSendBtnState(pendingFile || messageInput.value.trim() ? 'ready' : 'voice');
 }
 
 function tryScrollingToMessage(messageId) {
@@ -6641,7 +6696,10 @@ function initializeEventListeners() {
     sendBtn.addEventListener('click', sendBtnConsideration);
     
     // ! Cancel reply
-    document.getElementById('cancelReply').addEventListener('click', cancelReply);
+    document.getElementById('cancelReply').addEventListener('click', () => {
+        if (editingMessage) cancelMessageEdit();
+        else cancelReply();
+    });
     
     // ! File attachment
     attachBtn.addEventListener('click', () => {
